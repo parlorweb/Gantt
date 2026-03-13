@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tony // Project Command</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b12;
+  --surface:#0e1118;
+  --surface2:#141820;
+  --surface3:#1c2130;
+  --border:#1f2537;
+  --border2:#2a3048;
+  --text:#dde3f0;
+  --text2:#8a93b0;
+  --text3:#4a5270;
+  --amber:#f0a500;
+  --amber2:#fbbf24;
+  --blue:#3d7eff;
+  --green:#00c97a;
+  --red:#ff4d6a;
+  --purple:#9d6fff;
+  --pink:#ff6bac;
+  --slate:#5a6a8a;
+  --row-h:40px;
+  --label-w:240px;
+  --cell-w:34px;
+  --header-h:56px;
+  --legend-h:40px;
+  --summary-h:48px;
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;overflow:hidden}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;height:var(--header-h);
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+  position:relative;
+  z-index:20;
+}
+.logo-mark{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:2px;
+  color:var(--amber);
+  line-height:1;
+  white-space:nowrap;
+}
+.logo-mark span{color:var(--text3);font-size:14px;letter-spacing:1px}
+.hspacer{flex:1}
+.month-nav{display:flex;align-items:center;gap:6px}
+.month-label{
+  font-family:'Space Mono',monospace;font-size:11px;
+  min-width:130px;text-align:center;color:var(--text);
+  letter-spacing:.5px;
+}
+.btn{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text2);padding:5px 10px;border-radius:4px;
+  cursor:pointer;font-family:'Space Mono',monospace;font-size:10px;
+  transition:all .12s;letter-spacing:.3px;white-space:nowrap;
+}
+.btn:hover{background:var(--surface3);border-color:var(--amber);color:var(--text)}
+.btn-add{
+  background:var(--amber);color:#000;border-color:var(--amber);
+  font-weight:700;padding:6px 14px;
+}
+.btn-add:hover{background:var(--amber2);border-color:var(--amber2);color:#000}
+.btn-icon{padding:5px 8px;font-size:14px}
+
+/* ── SUMMARY BAR ── */
+.summary-bar{
+  display:flex;align-items:center;gap:0;
+  height:var(--summary-h);
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+  overflow-x:auto;
+  padding:0 16px;
+  gap:20px;
+}
+.summary-bar::-webkit-scrollbar{height:0}
+.stat{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.stat-val{font-family:'Space Mono',monospace;font-size:13px;font-weight:700}
+.stat-lbl{font-size:11px;color:var(--text3);letter-spacing:.3px}
+.stat-divider{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.overdue-badge{
+  background:rgba(255,77,106,.15);color:var(--red);
+  border:1px solid rgba(255,77,106,.3);
+  font-family:'Space Mono',monospace;font-size:10px;
+  padding:2px 8px;border-radius:12px;letter-spacing:.3px;
+  animation:pulse-red 2s ease-in-out infinite;
+  white-space:nowrap;
+}
+@keyframes pulse-red{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ── LEGEND ── */
+.legend{
+  display:flex;align-items:center;gap:16px;
+  height:var(--legend-h);
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;overflow-x:auto;padding:0 16px;
+}
+.legend::-webkit-scrollbar{height:0}
+.leg-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.leg-bar{width:14px;height:4px;border-radius:2px}
+.leg-lbl{font-size:10px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+
+/* ── MAIN ── */
+.main{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--label-w);flex-shrink:0;
+  border-right:1px solid var(--border);
+  overflow-y:auto;overflow-x:hidden;
+  background:var(--surface);
+}
+.group-header{
+  padding:7px 12px;
+  font-family:'Space Mono',monospace;font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+  position:sticky;top:0;z-index:3;
+  background:var(--surface);
+}
+.group-pip{width:3px;height:14px;border-radius:2px;flex-shrink:0}
+.task-row{
+  height:var(--row-h);display:flex;align-items:center;
+  padding:0 12px;border-bottom:1px solid var(--border);
+  gap:7px;cursor:pointer;transition:background .1s;
+  position:relative;
+}
+.task-row:hover{background:var(--surface2)}
+.task-row.selected{background:var(--surface3)}
+.task-row.selected::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--amber);
+}
+.task-name{
+  flex:1;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:12px;color:var(--text);
+  font-weight:400;
+}
+.task-row.overdue .task-name{color:var(--red)}
+.status-pill{
+  font-size:8px;padding:2px 6px;border-radius:8px;
+  white-space:nowrap;font-family:'Space Mono',monospace;
+  letter-spacing:.3px;flex-shrink:0;
+}
+.s-active{background:rgba(0,201,122,.12);color:var(--green)}
+.s-pending{background:rgba(240,165,0,.12);color:var(--amber)}
+.s-blocked{background:rgba(255,77,106,.12);color:var(--red)}
+.s-done{background:rgba(90,106,138,.12);color:var(--slate)}
+.overdue-flag{
+  font-size:8px;color:var(--red);font-family:'Space Mono',monospace;
+  flex-shrink:0;
+}
+
+/* ── GANTT WRAP ── */
+.gantt-wrap{flex:1;overflow:auto;position:relative;background:var(--bg)}
+.gantt-inner{position:relative;min-width:max-content}
+
+/* ── MONTH HEADER ── */
+.month-header-row{
+  display:flex;position:sticky;top:0;z-index:5;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.month-span{
+  text-align:center;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13px;letter-spacing:2px;
+  border-right:1px solid var(--border);
+  padding:4px 0;color:var(--text2);
+}
+.month-span.current-month{color:var(--amber)}
+
+/* ── DAY HEADER ── */
+.day-header-row{
+  display:flex;position:sticky;top:22px;z-index:4;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.day-cell{
+  width:var(--cell-w);flex-shrink:0;text-align:center;
+  padding:3px 0;font-size:9px;color:var(--text3);
+  border-right:1px solid var(--border);
+  font-family:'Space Mono',monospace;
+}
+.day-cell.today-col{
+  background:rgba(240,165,0,.06);color:var(--amber);font-weight:700;
+}
+.day-cell.weekend{background:rgba(255,255,255,.01);color:var(--text3)}
+
+/* ── GANTT ROWS ── */
+.gantt-group-row{
+  height:var(--row-h);display:flex;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.gantt-task-row{
+  height:var(--row-h);display:flex;
+  position:relative;border-bottom:1px solid var(--border);
+  transition:background .1s;
+}
+.gantt-task-row:hover{background:rgba(255,255,255,.012)}
+.day-bg{
+  width:var(--cell-w);flex-shrink:0;height:100%;
+  border-right:1px solid rgba(31,37,55,.6);
+}
+.day-bg.today-col{background:rgba(240,165,0,.025)}
+.day-bg.weekend{background:rgba(0,0,0,.06)}
+
+/* ── TODAY LINE (single overlay) ── */
+.today-overlay{
+  position:absolute;top:0;bottom:0;width:1px;
+  background:var(--amber);opacity:.4;
+  z-index:6;pointer-events:none;
+}
+.today-label{
+  position:absolute;top:2px;
+  background:var(--amber);color:#000;
+  font-family:'Space Mono',monospace;font-size:7px;
+  padding:1px 3px;border-radius:2px;
+  transform:translateX(-50%);
+  z-index:7;pointer-events:none;
+  white-space:nowrap;
+}
+
+/* ── BARS ── */
+.bar{
+  position:absolute;top:8px;height:24px;border-radius:3px;
+  cursor:pointer;display:flex;align-items:center;
+  padding:0 8px;font-size:10px;font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  z-index:2;transition:filter .12s, transform .12s;
+  font-family:'DM Sans',sans-serif;
+}
+.bar:hover{filter:brightness(1.2);transform:scaleY(1.05);z-index:3}
+.bar.overdue{
+  box-shadow:0 0 0 1px var(--red);
+  animation:bar-pulse 2s ease-in-out infinite;
+}
+@keyframes bar-pulse{0%,100%{box-shadow:0 0 0 1px rgba(255,77,106,.5)}50%{box-shadow:0 0 0 2px rgba(255,77,106,.9)}}
+.bar-done{opacity:.3;text-decoration:line-through}
+.bar-text{
+  overflow:hidden;text-overflow:ellipsis;
+  font-size:10px;
+  mix-blend-mode:multiply;
+  color:#000;
+  filter:none;
+}
+
+/* ── DETAIL PANEL ── */
+.detail{
+  width:300px;flex-shrink:0;border-left:1px solid var(--border);
+  background:var(--surface);overflow-y:auto;
+  display:flex;flex-direction:column;
+  transition:transform .2s ease;
+}
+.detail.hidden{display:none}
+.detail-header{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:10px;
+}
+.detail-cat{
+  font-family:'Space Mono',monospace;font-size:8px;
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:5px;
+}
+.detail-title{
+  font-family:'DM Sans',sans-serif;font-weight:600;
+  font-size:14px;line-height:1.3;flex:1;color:var(--text);
+}
+.detail-close{
+  background:none;border:none;color:var(--text3);
+  cursor:pointer;font-size:18px;line-height:1;
+  padding:2px;transition:color .12s;
+}
+.detail-close:hover{color:var(--text)}
+.detail-body{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.detail-field label{
+  font-family:'Space Mono',monospace;font-size:8px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+  display:block;margin-bottom:5px;
+}
+.detail-field input,
+.detail-field select,
+.detail-field textarea{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);padding:7px 10px;border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-size:12px;
+  outline:none;transition:border-color .12s;
+}
+.detail-field input:focus,
+.detail-field select:focus,
+.detail-field textarea:focus{border-color:var(--amber)}
+.detail-field textarea{resize:vertical;min-height:56px;line-height:1.5}
+.detail-field select option{background:var(--surface2);color:var(--text)}
+.detail-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-shrink:0}
+.btn-save{
+  flex:1;background:var(--amber);color:#000;border:none;
+  padding:8px;border-radius:4px;cursor:pointer;
+  font-family:'Space Mono',monospace;font-weight:700;font-size:11px;
+  transition:background .12s;
+}
+.btn-save:hover{background:var(--amber2)}
+.btn-done-quick{
+  background:rgba(0,201,122,.1);color:var(--green);
+  border:1px solid rgba(0,201,122,.25);
+  padding:8px 12px;border-radius:4px;cursor:pointer;
+  font-family:'Space Mono',monospace;font-size:10px;
+  transition:all .12s;white-space:nowrap;
+}
+.btn-done-quick:hover{background:rgba(0,201,122,.2)}
+.btn-del{
+  background:rgba(255,77,106,.08);color:var(--red);
+  border:1px solid rgba(255,77,106,.2);
+  padding:8px 10px;border-radius:4px;cursor:pointer;
+  font-family:'Space Mono',monospace;font-size:10px;
+  transition:all .12s;
+}
+.btn-del:hover{background:rgba(255,77,106,.18)}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);
+  z-index:100;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-bg.hidden{display:none}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:8px;padding:24px;width:360px;
+  display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+  max-height:90vh;overflow-y:auto;
+}
+.modal h3{
+  font-family:'Bebas Neue',sans-serif;font-size:20px;
+  letter-spacing:2px;color:var(--text);
+}
+.modal-field label{
+  font-family:'Space Mono',monospace;font-size:8px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+  display:block;margin-bottom:5px;
+}
+.modal-field input,
+.modal-field select{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);padding:7px 10px;border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-size:12px;outline:none;
+  transition:border-color .12s;
+}
+.modal-field input:focus,.modal-field select:focus{border-color:var(--amber)}
+.modal-field select option{background:var(--surface2)}
+.modal-actions{display:flex;gap:8px;margin-top:4px}
+
+/* ── MOBILE ── */
+@media(max-width:700px){
+  :root{--label-w:0px;--cell-w:30px;--header-h:52px}
+  .sidebar{display:none}
+  .detail{
+    position:fixed;bottom:0;left:0;right:0;width:100%;
+    height:70vh;border-left:none;border-top:1px solid var(--border2);
+    border-radius:14px 14px 0 0;z-index:50;
+  }
+  .legend{gap:12px}
+  .leg-lbl{font-size:9px}
+  .month-label{min-width:100px;font-size:10px}
+  .btn{padding:5px 8px;font-size:9px}
+  .logo-mark{font-size:18px}
+  .summary-bar{gap:12px}
+  .modal{width:calc(100vw - 32px)}
+}
+@media(max-width:400px){
+  :root{--cell-w:26px}
+  .summary-bar .stat-lbl{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div class="logo-mark">TONY <span>// CMD</span></div>
+    </div>
+    <div class="hspacer"></div>
+    <div class="month-nav">
+      <button class="btn btn-icon" id="prevMonth">◀</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button class="btn btn-icon" id="nextMonth">▶</button>
+      <button class="btn" id="todayBtn">Today</button>
+    </div>
+    <button class="btn btn-add" id="addTaskBtn">+ Task</button>
+  </header>
+
+  <div class="summary-bar" id="summaryBar"></div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="main">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="gantt-wrap" id="ganttWrap">
+      <div class="gantt-inner" id="ganttInner"></div>
+    </div>
+    <div class="detail hidden" id="detailPanel"></div>
+  </div>
+</div>
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+<script>
+// ── GROUPS ──
+const GROUPS = [
+  {id:'parlorweb', label:'Parlorweb',        color:'#f0a500'},
+  {id:'surveying', label:'Surveying',         color:'#3d7eff'},
+  {id:'career',    label:'Career / Polk',     color:'#00c97a'},
+  {id:'property',  label:'Property',          color:'#9d6fff'},
+  {id:'home',      label:'Home / Shop',       color:'#ff6bac'},
+  {id:'personal',  label:'Personal',          color:'#5a6a8a'},
+];
+
+const DEFAULT_TASKS = [
+  {id:'p1',group:'parlorweb',name:'Fix parlorweb.com pages',start:'2026-03-01',end:'2026-03-15',status:'active',notes:'Pages broken — needs audit and repair'},
+  {id:'p2',group:'parlorweb',name:'Re-engage: Green Sparks / Darrick',start:'2026-03-09',end:'2026-03-16',status:'active',notes:'Was overdue Feb 2. Recovery message sent Mar 10.'},
+  {id:'p3',group:'parlorweb',name:'Business license renewal',start:'2026-03-10',end:'2026-03-20',status:'pending',notes:'Confirm status'},
+  {id:'p4',group:'parlorweb',name:'Raceway — update & design',start:'2026-03-15',end:'2026-04-15',status:'pending',notes:'Active client work'},
+  {id:'p5',group:'parlorweb',name:'Collect: Mandies + Santa Historical',start:'2026-03-10',end:'2026-03-31',status:'blocked',notes:'Request payment for both clients'},
+  {id:'p6',group:'parlorweb',name:'Land 1 new retainer client',start:'2026-03-09',end:'2026-04-09',status:'active',notes:'30-day goal. Outreach to past clients.'},
+  {id:'s1',group:'surveying',name:'FS Exam — Math & Trig Phase',start:'2026-03-01',end:'2026-06-30',status:'active',notes:'Months 1–4: COGO, curves, coordinate geometry'},
+  {id:'s2',group:'surveying',name:'PLS drip quizzes (daily)',start:'2026-03-01',end:'2026-12-31',status:'active',notes:'Automated via Dave. Every 30min 7am–4pm.'},
+  {id:'s3',group:'surveying',name:'FAA Part 107',start:'2026-04-01',end:'2026-06-30',status:'pending',notes:'Drone license — negotiation lever for Polk'},
+  {id:'s4',group:'surveying',name:'FS Exam — Boundary Law Phase',start:'2026-07-01',end:'2026-10-31',status:'pending',notes:'Months 5–8: PLSS, retracement, senior/junior rights'},
+  {id:'s5',group:'surveying',name:'FS Exam — Practice Exams',start:'2026-11-01',end:'2027-01-31',status:'pending',notes:'Months 9–12: timed sections, full mocks'},
+  {id:'s6',group:'surveying',name:'Register & sit FS Exam',start:'2027-02-01',end:'2027-03-31',status:'pending',notes:'Target: pass within 12 months'},
+  {id:'c1',group:'career',name:'Define Polk offer floor ($31/hr)',start:'2026-03-09',end:'2026-03-16',status:'active',notes:'Yes number: $31. GIS experience is the lever.'},
+  {id:'c2',group:'career',name:'Polk County — apply / negotiate',start:'2026-03-15',end:'2026-04-30',status:'pending',notes:'Target: $31–32 start, or $29 + written 6-mo review'},
+  {id:'c3',group:'career',name:'Build Go/No-Go scorecard',start:'2026-03-09',end:'2026-03-20',status:'pending',notes:'One page. Offer quality + family + reserve + rental plan'},
+  {id:'c4',group:'career',name:'Decision gate — Polk vs stay',start:'2026-04-30',end:'2026-05-15',status:'pending',notes:'Sign or decline. No limbo.'},
+  {id:'pr1',group:'property',name:'High Heaven rental readiness audit',start:'2026-04-01',end:'2026-05-15',status:'pending',notes:'Paint, lighting, gravel drive, drainage — ROI only'},
+  {id:'pr2',group:'property',name:'Property thinning — 1/10 acre plot count',start:'2026-03-15',end:'2026-03-31',status:'pending',notes:'Count trees, mark removals'},
+  {id:'pr3',group:'property',name:'Get logging quotes',start:'2026-04-01',end:'2026-04-30',status:'pending',notes:'Selective thin cost vs clear-cut. ~700 trees'},
+  {id:'pr4',group:'property',name:'Rent mini excavator (test weekend)',start:'2026-05-01',end:'2026-05-31',status:'pending',notes:'~$1,200–2,000/weekend. Test before buying.'},
+  {id:'pr5',group:'property',name:'Set up rental listing',start:'2026-05-15',end:'2026-06-30',status:'pending',notes:'~$2,528/mo Zestimate. Hold 7–10 years.'},
+  {id:'h1',group:'home',name:'Fix drywall (water damage)',start:'2026-03-09',end:'2026-04-01',status:'active',notes:'Call Jesus about drywall repair'},
+  {id:'h2',group:'home',name:'Paint ceiling',start:'2026-04-01',end:'2026-04-30',status:'pending',notes:''},
+  {id:'h3',group:'home',name:'Living room flooring',start:'2026-05-01',end:'2026-06-30',status:'pending',notes:''},
+  {id:'h4',group:'home',name:'Shop: grid & level floor',start:'2026-04-15',end:'2026-07-31',status:'pending',notes:'Cement + divide shop + level 4 inches subgrade'},
+  {id:'h5',group:'home',name:'Shop: electric',start:'2026-06-01',end:'2026-08-31',status:'pending',notes:'Plumbing, wire, junction box, plugins'},
+  {id:'pe1',group:'personal',name:'Pay roofer',start:'2026-03-09',end:'2026-03-12',status:'done',notes:'$2,000 paid Mar 10. Confirmed.'},
+  {id:'pe2',group:'personal',name:'Devon resume (Mac fire dept)',start:'2026-03-15',end:'2026-03-31',status:'pending',notes:'Help Devon put together resume'},
+  {id:'pe3',group:'personal',name:'Gideon resume',start:'2026-03-15',end:'2026-03-31',status:'pending',notes:"Mikey's + Carlson — two jobs to highlight"},
+  {id:'pe4',group:'personal',name:'Investing + savings plan',start:'2026-03-20',end:'2026-04-20',status:'pending',notes:'Mini excavator fund + emergency reserve plan'},
+  {id:'pe5',group:'personal',name:'Workouts 3x/week',start:'2026-03-01',end:'2026-12-31',status:'active',notes:'Weekly check-in Monday mornings with Dave'},
+];
+
+// ── STATE ──
+let tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let viewStart = new Date(); viewStart.setDate(1);
+let selectedId = null;
+let _saving = false;
+
+// ── API ──
+async function loadTasks(){
+  try{
+    const saved = localStorage.getItem('gantt_tasks');
+    if(saved){
+      const data = JSON.parse(saved);
+      if(Array.isArray(data) && data.length > 0){tasks=data; render();}
+    }
+  }catch(e){console.warn('Load failed, using defaults',e);}
+}
+async function saveOne(task){
+  try{
+    const idx = tasks.findIndex(t=>t.id===task.id);
+    if(idx>=0) tasks[idx]=task; else tasks.push(task);
+    localStorage.setItem('gantt_tasks', JSON.stringify(tasks));
+  }catch(e){}
+}
+async function deleteOne(id){
+  try{
+    tasks = tasks.filter(t=>t.id!==id);
+    localStorage.setItem('gantt_tasks', JSON.stringify(tasks));
+  }catch(e){}
+}
+
+// ── DATE UTILS ──
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function dateToStr(d){return d.toISOString().slice(0,10);}
+function strToDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function buildDays(){
+  const days=[];
+  let d=new Date(viewStart.getFullYear(),viewStart.getMonth(),1);
+  for(let m=0;m<3;m++){
+    const yr=d.getFullYear(),mo=d.getMonth(),dim=daysInMonth(yr,mo);
+    for(let day=1;day<=dim;day++) days.push(new Date(yr,mo,day));
+    d.setMonth(d.getMonth()+1);
+  }
+  return days;
+}
+function isOverdue(t){
+  if(t.status==='done') return false;
+  const today=new Date(); today.setHours(0,0,0,0);
+  return strToDate(t.end) < today;
+}
+
+// ── SUMMARY BAR ──
+function renderSummary(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const active=tasks.filter(t=>t.status==='active').length;
+  const pending=tasks.filter(t=>t.status==='pending').length;
+  const blocked=tasks.filter(t=>t.status==='blocked').length;
+  const done=tasks.filter(t=>t.status==='done').length;
+  const overdue=tasks.filter(isOverdue).length;
+  let html=`
+    <div class="stat"><div class="stat-dot" style="background:#00c97a"></div>
+      <span class="stat-val" style="color:#00c97a">${active}</span>
+      <span class="stat-lbl">Active</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-dot" style="background:#f0a500"></div>
+      <span class="stat-val" style="color:#f0a500">${pending}</span>
+      <span class="stat-lbl">Pending</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-dot" style="background:#ff4d6a"></div>
+      <span class="stat-val" style="color:#ff4d6a">${blocked}</span>
+      <span class="stat-lbl">Blocked</span></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-dot" style="background:#5a6a8a"></div>
+      <span class="stat-val" style="color:#5a6a8a">${done}</span>
+      <span class="stat-lbl">Done</span></div>
+    <div class="hspacer" style="flex:1"></div>`;
+  if(overdue>0) html+=`<div class="overdue-badge">⚠ ${overdue} OVERDUE</div>`;
+  document.getElementById('summaryBar').innerHTML=html;
+}
+
+// ── LEGEND ──
+function renderLegend(){
+  document.getElementById('legend').innerHTML=GROUPS.map(g=>
+    `<div class="leg-item">
+      <div class="leg-bar" style="background:${g.color}"></div>
+      <span class="leg-lbl">${g.label}</span>
+    </div>`
+  ).join('');
+}
+
+// ── MAIN RENDER ──
+function render(){
+  renderSummary();
+  const days=buildDays();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const CELL=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-w'))||34;
+  const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // Month label in header
+  document.getElementById('monthLabel').textContent=
+    MFULL[viewStart.getMonth()].slice(0,3)+' – '+MFULL[(viewStart.getMonth()+2)%12].slice(0,3)+' '+viewStart.getFullYear();
+
+  let sideHTML='', ganttRows='';
+
+  // Month spans — fixed logic
+  let mhHTML='';
+  {
+    let curKey=null, spanCount=0, spanMonth=null;
+    days.forEach((d,i)=>{
+      const key=d.getFullYear()+'-'+d.getMonth();
+      if(key!==curKey){
+        if(curKey!==null){
+          const isCur=spanMonth.getMonth()===today.getMonth()&&spanMonth.getFullYear()===today.getFullYear();
+          mhHTML+=`<div class="month-span${isCur?' current-month':''}" style="width:${spanCount*CELL}px">${MONTHS[spanMonth.getMonth()]} ${spanMonth.getFullYear()}</div>`;
+        }
+        curKey=key; spanCount=1; spanMonth=new Date(d);
+      } else { spanCount++; }
+      if(i===days.length-1){
+        const isCur=spanMonth.getMonth()===today.getMonth()&&spanMonth.getFullYear()===today.getFullYear();
+        mhHTML+=`<div class="month-span${isCur?' current-month':''}" style="width:${spanCount*CELL}px">${MONTHS[spanMonth.getMonth()]} ${spanMonth.getFullYear()}</div>`;
+      }
+    });
+  }
+
+  // Day header
+  let dhHTML='';
+  days.forEach(d=>{
+    const isT=d.getTime()===today.getTime();
+    const isW=d.getDay()===0||d.getDay()===6;
+    dhHTML+=`<div class="day-cell${isT?' today-col':''}${isW?' weekend':''}">${d.getDate()}</div>`;
+  });
+
+  const todayIdx=days.findIndex(d=>d.getTime()===today.getTime());
+
+  ganttRows+=`<div class="month-header-row" style="margin-left:0">${mhHTML}</div>`;
+  ganttRows+=`<div class="day-header-row">${dhHTML}</div>`;
+
+  GROUPS.forEach(g=>{
+    const gTasks=tasks.filter(t=>t.group===g.id);
+    sideHTML+=`<div class="group-header"><div class="group-pip" style="background:${g.color}"></div>${g.label}</div>`;
+    // gantt group header row (blank spacer)
+    let bgCellsGroup='';
+    days.forEach(d=>{
+      const isT=d.getTime()===today.getTime();
+      bgCellsGroup+=`<div class="day-bg${isT?' today-col':''}"></div>`;
+    });
+    ganttRows+=`<div class="gantt-group-row">${bgCellsGroup}</div>`;
+
+    gTasks.forEach(t=>{
+      const sel=t.id===selectedId;
+      const od=isOverdue(t);
+      sideHTML+=`<div class="task-row${sel?' selected':''}${od?' overdue':''}" data-id="${t.id}">
+        <div class="task-name">${t.name}</div>
+        ${od?`<span class="overdue-flag">!</span>`:''}
+        <div class="status-pill s-${t.status}">${t.status}</div>
+      </div>`;
+
+      let bgCells='';
+      days.forEach(d=>{
+        const isT=d.getTime()===today.getTime();
+        const isW=d.getDay()===0||d.getDay()===6;
+        bgCells+=`<div class="day-bg${isT?' today-col':''}${isW?' weekend':''}"></div>`;
+      });
+
+      // Bar
+      const startD=strToDate(t.start),endD=strToDate(t.end);
+      const firstDay=days[0],lastDay=days[days.length-1];
+      const cStart=startD<firstDay?firstDay:startD;
+      const cEnd=endD>lastDay?lastDay:endD;
+      let barHTML='';
+      if(cStart<=lastDay && cEnd>=firstDay){
+        const si=days.findIndex(d=>d.getTime()===cStart.getTime());
+        const ei=days.findIndex(d=>d.getTime()===cEnd.getTime());
+        const left=(si>=0?si:0)*CELL+2;
+        const width=((ei>=0?ei:days.length-1)-(si>=0?si:0)+1)*CELL-4;
+        const grp=GROUPS.find(gg=>gg.id===t.group);
+        const col=grp?grp.color:'#888';
+        const isDone=t.status==='done';
+        barHTML=`<div class="bar${od?' overdue':''}${isDone?' bar-done':''}" data-id="${t.id}"
+          style="left:${left}px;width:${width}px;background:${col}${isDone?';opacity:.3':''}">
+          <span class="bar-text">${t.name}</span>
+        </div>`;
+      }
+
+      ganttRows+=`<div class="gantt-task-row" data-id="${t.id}">${bgCells}${barHTML}</div>`;
+    });
+  });
+
+  // Single today overlay on top of gantt inner
+  let todayOverlay='';
+  if(todayIdx>=0){
+    const x=todayIdx*CELL+Math.floor(CELL/2);
+    todayOverlay=`
+      <div class="today-overlay" style="left:${x}px"></div>
+      <div class="today-label" style="left:${x}px">TODAY</div>`;
+  }
+
+  document.getElementById('sidebar').innerHTML=sideHTML;
+  document.getElementById('ganttInner').innerHTML=ganttRows+todayOverlay;
+
+  // Scroll sync — use a flag to prevent loops
+  const sb=document.getElementById('sidebar');
+  const gw=document.getElementById('ganttWrap');
+  let syncing=false;
+  sb.onscroll=()=>{if(syncing)return;syncing=true;gw.scrollTop=sb.scrollTop;syncing=false;};
+  gw.onscroll=()=>{if(syncing)return;syncing=true;sb.scrollTop=gw.scrollTop;syncing=false;};
+
+  // Clicks
+  document.querySelectorAll('.task-row[data-id]').forEach(el=>{
+    el.onclick=()=>{selectedId=el.dataset.id;render();showDetail(el.dataset.id);};
+  });
+  document.querySelectorAll('.bar[data-id], .gantt-task-row[data-id]').forEach(el=>{
+    el.onclick=(e)=>{
+      const id=el.dataset.id||el.closest('[data-id]')?.dataset.id;
+      if(!id)return;
+      e.stopPropagation();selectedId=id;render();showDetail(id);
+    };
+  });
+
+  // Scroll to today on first load
+  if(todayIdx>=0 && !window._scrolledToToday){
+    window._scrolledToToday=true;
+    setTimeout(()=>{gw.scrollLeft=Math.max(0,todayIdx*CELL-160);},60);
+  }
+}
+
+// ── DETAIL PANEL ──
+function showDetail(id){
+  const t=tasks.find(t=>t.id===id);
+  if(!t){document.getElementById('detailPanel').classList.add('hidden');return;}
+  const g=GROUPS.find(gg=>gg.id===t.group);
+  const od=isOverdue(t);
+  const panel=document.getElementById('detailPanel');
+  panel.classList.remove('hidden');
+  panel.innerHTML=`
+    <div class="detail-header">
+      <div style="flex:1">
+        <div class="detail-cat" style="color:${g.color}">${g.label}${od?' · <span style=color:#ff4d6a>OVERDUE</span>':''}</div>
+        <div class="detail-title">${t.name}</div>
+      </div>
+      <button class="detail-close" id="closeDetail">×</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-field"><label>Task Name</label>
+        <input id="d-name" value="${t.name.replace(/"/g,'&quot;')}"></div>
+      <div class="detail-field"><label>Category</label>
+        <select id="d-group">${GROUPS.map(gg=>`<option value="${gg.id}"${gg.id===t.group?' selected':''}>${gg.label}</option>`).join('')}</select></div>
+      <div class="detail-field"><label>Status</label>
+        <select id="d-status">${['active','pending','blocked','done'].map(s=>`<option value="${s}"${s===t.status?' selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="detail-field"><label>Start Date</label>
+        <input type="date" id="d-start" value="${t.start}"></div>
+      <div class="detail-field"><label>End Date</label>
+        <input type="date" id="d-end" value="${t.end}"></div>
+      <div class="detail-field"><label>Notes</label>
+        <textarea id="d-notes">${t.notes||''}</textarea></div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-save" id="saveDetail">Save</button>
+      <button class="btn-done-quick" id="doneQuick">${t.status==='done'?'↩ Reopen':'✓ Done'}</button>
+      <button class="btn-del" id="delDetail">✕</button>
+    </div>`;
+
+  document.getElementById('closeDetail').onclick=()=>{
+    panel.classList.add('hidden');selectedId=null;render();
+  };
+  document.getElementById('saveDetail').onclick=async()=>{
+    t.name=document.getElementById('d-name').value;
+    t.group=document.getElementById('d-group').value;
+    t.status=document.getElementById('d-status').value;
+    t.start=document.getElementById('d-start').value;
+    t.end=document.getElementById('d-end').value;
+    t.notes=document.getElementById('d-notes').value;
+    await saveOne(t);render();showDetail(id);
+  };
+  document.getElementById('doneQuick').onclick=async()=>{
+    t.status=t.status==='done'?'pending':'done';
+    await saveOne(t);render();showDetail(id);
+  };
+  document.getElementById('delDetail').onclick=async()=>{
+    if(!confirm('Delete this task?'))return;
+    tasks=tasks.filter(tt=>tt.id!==id);
+    await deleteOne(id);
+    selectedId=null;render();
+    panel.classList.add('hidden');
+  };
+}
+
+// ── ADD TASK MODAL ──
+document.getElementById('addTaskBtn').onclick=()=>{
+  const modal=document.getElementById('modal');
+  const bg=document.getElementById('modalBg');
+  const today=dateToStr(new Date());
+  const nextMonth=new Date();nextMonth.setMonth(nextMonth.getMonth()+1);
+  modal.innerHTML=`
+    <h3>New Task</h3>
+    <div class="modal-field"><label>Name</label>
+      <input id="m-name" placeholder="Task name..." autofocus></div>
+    <div class="modal-field"><label>Category</label>
+      <select id="m-group">${GROUPS.map(g=>`<option value="${g.id}">${g.label}</option>`).join('')}</select></div>
+    <div class="modal-field"><label>Status</label>
+      <select id="m-status">
+        <option value="pending">pending</option>
+        <option value="active">active</option>
+        <option value="blocked">blocked</option>
+        <option value="done">done</option>
+      </select></div>
+    <div class="modal-field"><label>Start</label>
+      <input type="date" id="m-start" value="${today}"></div>
+    <div class="modal-field"><label>End</label>
+      <input type="date" id="m-end" value="${dateToStr(nextMonth)}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-add" id="m-save">Add Task</button>
+      <button class="btn" id="m-cancel">Cancel</button>
+    </div>`;
+  bg.classList.remove('hidden');
+  document.getElementById('m-cancel').onclick=()=>bg.classList.add('hidden');
+  bg.onclick=(e)=>{if(e.target===bg)bg.classList.add('hidden');};
+  document.getElementById('m-save').onclick=async()=>{
+    const name=document.getElementById('m-name').value.trim();
+    if(!name)return;
+    const id='t'+Date.now();
+    const newTask={id,group:document.getElementById('m-group').value,name,
+      start:document.getElementById('m-start').value,
+      end:document.getElementById('m-end').value,
+      status:document.getElementById('m-status').value,
+      notes:'',updatedAt:Date.now()};
+    tasks.push(newTask);
+    await saveOne(newTask);
+    bg.classList.add('hidden');selectedId=id;render();showDetail(id);
+  };
+};
+
+// ── NAV ──
+document.getElementById('prevMonth').onclick=()=>{
+  viewStart.setMonth(viewStart.getMonth()-1);window._scrolledToToday=false;render();
+};
+document.getElementById('nextMonth').onclick=()=>{
+  viewStart.setMonth(viewStart.getMonth()+1);window._scrolledToToday=false;render();
+};
+document.getElementById('todayBtn').onclick=()=>{
+  viewStart=new Date();viewStart.setDate(1);window._scrolledToToday=false;render();
+};
+
+// ── KEYBOARD ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.getElementById('detailPanel').classList.add('hidden');
+    document.getElementById('modalBg').classList.add('hidden');
+    selectedId=null;render();
+  }
+});
+
+// ── INIT ──
+renderLegend();
+render();
+loadTasks();
+</script>
+</body>
+</html>
